@@ -1,0 +1,1 @@
+# This is the readme file for Online Retail Agentic Workflow project made as part of the Forecasting project.
