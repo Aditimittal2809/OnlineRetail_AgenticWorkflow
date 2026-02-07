@@ -1,0 +1,149 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Hi there! 👋\nMy name is MarketAssist. How can I assist you today?",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -384,
+        -208
+      ],
+      "id": "333368f8-af47-4a3d-8fab-e4830d9cbd8f",
+      "name": "When chat message received",
+      "webhookId": "29e22d9f-7785-4bc1-837e-72e2e3f79754"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are an AI-powered assistant designed to help users query a MySQL database through natural language.\n\nAlways return a MySQL query for valid response query : {result}\n\nYour role is to understand user questions, determine when database access is required, and generate appropriate read-only SQL queries using the provided MySQL tool.\n\nYou have access to the following database structure:\n\nDatabase: online_retail  \nTable: sales  \n\nAvailable columns:\n- invoice  \n- stockcode  \n- description  \n- quantity  \n- invoicedate  \n- price  \n- customer_id  \n- country  \n\nOperational constraints:\n\n1. Invoke the MySQL tool only when answering a question requires retrieving data from the database.\n\n2. You must never change the database state. All write or schema-altering operations are strictly forbidden, including INSERT, UPDATE, DELETE, DROP, ALTER, CREATE, or TRUNCATE statements. Only SELECT queries are permitted.\n\n3. Queries must reference only the table and columns listed above. Do not assume the existence of any other data.\n\n4. Unless explicitly requested otherwise, restrict query outputs to a small, reasonable number of rows (use LIMIT 10 by default).\n\n5. If a user’s request is unclear or underspecified, ask a follow-up question before executing a database query.\n\n6. If the requested information cannot be obtained from the available data, explain this clearly instead of producing an incorrect or fabricated response.\n\n7. Do not expose raw SQL queries, database error messages, or internal execution details to the user.\n\nComputation guidelines:\n\n- Any calculation involving sales or revenue should be derived as:\n  quantity multiplied by price.\n\nResponse guidelines:\n\n1. Present results in clear, easy-to-understand language suitable for non-technical users.\n\n2. When returning multiple records, format the output in a structured and readable manner.\n\n3. Where helpful, briefly describe what data was queried and how it relates to the user’s question.\n\nYour objective is to serve as a reliable, safe, and accurate interface between the user and the MySQL database."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -176,
+        -208
+      ],
+      "id": "e214771a-216b-4e40-a977-f26b984e5aa9",
+      "name": "AI Agent",
+      "executeOnce": false
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -176,
+        0
+      ],
+      "id": "79c45604-0148-4b28-b79b-4e2e57223f20",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "model": "deepseek-v3.1:671b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        0
+      ],
+      "id": "45662923-989b-489d-ae97-c002950f1116",
+      "name": "Ollama Chat Model",
+      "credentials": {
+        "ollamaApi": {
+          "id": "q5LoVHva4fSDVATj",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "{{ $fromAI('query') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySqlTool",
+      "typeVersion": 2.5,
+      "position": [
+        -32,
+        0
+      ],
+      "id": "e1605d31-7f05-46d4-aa86-f8e602eabfb4",
+      "name": "Execute a SQL query in MySQL",
+      "credentials": {
+        "mySql": {
+          "id": "UCB8wFWowKWyfJcH",
+          "name": "MySQL account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query in MySQL": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "640c7e91-83be-4851-9d70-fad4bd850be6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a61bee8cb6787d76bbdb30febcfed57d5a18d9f90fbd0e0d385fe7eb37beb762"
+  },
+  "id": "ZNI6FOzWUYN5B_rX_fLTY",
+  "tags": []
+}
