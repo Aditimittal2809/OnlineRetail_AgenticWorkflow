@@ -168,5 +168,6 @@ http://localhost:5678/webhook/<your-webhook-id>/chat
 ---
 
 ## Final Outcome
+![Workflow Diagram](Workflow_image.png)
 
 You now have a fully functional **Agentic AI-powered MySQL Query Assistant**.
